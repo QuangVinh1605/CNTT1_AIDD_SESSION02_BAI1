@@ -44,7 +44,7 @@ function main() {
   const cmd = args[0];
 
   if (!cmd) {
-    fail('Thiếu lệnh. Dùng: add "<tên việc>" [--due YYYY-MM-DD], list, done <số>, hoặc rename <số> "<tên mới>".');
+    fail('Thiếu lệnh. Dùng: add "<tên việc>" [--due YYYY-MM-DD], list, done <số>, rename <số> "<tên mới>", hoặc delete <số>.');
   }
 
   if (cmd === 'add') {
@@ -125,6 +125,23 @@ function main() {
     item.title = newTitle.trim();
     saveData(data);
     console.log(`Đã đổi tên #${item.id}: ${item.title}`);
+    return;
+  }
+
+  if (cmd === 'delete') {
+    const idStr = args[1];
+    const id = Number(idStr);
+    if (!idStr || !Number.isInteger(id) || id <= 0) {
+      fail('Số việc không hợp lệ.');
+    }
+    const data = loadData();
+    const index = data.items.findIndex((t) => t.id === id);
+    if (index === -1) {
+      fail(`Không tìm thấy việc #${id}.`);
+    }
+    const [removed] = data.items.splice(index, 1);
+    saveData(data);
+    console.log(`Đã xóa #${removed.id}: ${removed.title}`);
     return;
   }
 
