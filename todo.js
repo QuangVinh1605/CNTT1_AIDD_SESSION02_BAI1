@@ -41,7 +41,7 @@ function main() {
   const cmd = args[0];
 
   if (!cmd) {
-    fail('Thiếu lệnh. Dùng: add "<tên việc>", list, hoặc done <số>.');
+    fail('Thiếu lệnh. Dùng: add "<tên việc>", list, done <số>, hoặc rename <số> "<tên mới>".');
   }
 
   if (cmd === 'add') {
@@ -82,6 +82,23 @@ function main() {
     item.done = true;
     saveData(data);
     console.log(`Đã xong #${item.id}: ${item.title}`);
+    return;
+  }
+
+  if (cmd === 'rename') {
+    const id = parsePositiveId(args[1]);
+    const newTitle = typeof args[2] === 'string' ? args[2].trim() : '';
+    if (!newTitle) {
+      fail('Tên việc mới không được rỗng.');
+    }
+    const data = loadData();
+    const item = data.items.find((t) => t.id === id);
+    if (!item) {
+      fail(`Không tìm thấy việc #${id}.`);
+    }
+    item.title = newTitle;
+    saveData(data);
+    console.log(`Đã đổi tên #${item.id}: ${item.title}`);
     return;
   }
 
