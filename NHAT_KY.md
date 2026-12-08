@@ -3,7 +3,7 @@
 Mức AI: AI-2 (lập kế hoạch trước khi sửa mã, ghi nhật ký).
 
 - Họ tên: Vinh Nguyen
-- Lớp: ... (tự điền trước khi nộp)
+- Lớp: CNTT1
 - Bản Claude Code (`claude --version`): Không cài đặt (`claude` chưa có trong PATH; thực hiện bằng Antigravity theo quy trình lập kế hoạch trước khi sửa mã)
 - Chế độ đã dùng: Lập kế hoạch trước khi sửa mã (Plan-first, đối chiếu `HOP_DONG.md` trước khi viết mã và duyệt từng bước)
 - Ngày làm: 2026-12-08
