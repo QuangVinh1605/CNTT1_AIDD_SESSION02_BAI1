@@ -20,6 +20,20 @@ function saveData(data) {
   fs.writeFileSync(DATA_FILE, JSON.stringify(data, null, 2) + '\n', 'utf8');
 }
 
+function isValidDueDate(dateStr) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateStr);
+  if (!match) return false;
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  const date = new Date(Date.UTC(year, month - 1, day));
+  return (
+    date.getUTCFullYear() === year &&
+    date.getUTCMonth() === month - 1 &&
+    date.getUTCDate() === day
+  );
+}
+
 function fail(message) {
   console.error(message);
   process.exit(1);
@@ -30,18 +44,32 @@ function main() {
   const cmd = args[0];
 
   if (!cmd) {
-    fail('Thiếu lệnh. Dùng: add "<tên việc>", list, done <số>, hoặc rename <số> "<tên mới>".');
+    fail('Thiếu lệnh. Dùng: add "<tên việc>" [--due YYYY-MM-DD], list, done <số>, hoặc rename <số> "<tên mới>".');
   }
 
   if (cmd === 'add') {
     const title = args[1];
-    if (typeof title !== 'string' || title.trim() === '') {
+    if (typeof title !== 'string' || title.trim() === '' || title === '--due') {
       fail('Tên việc không được rỗng.');
+    }
+    let due = null;
+    if (args.length > 2) {
+      if (args[2] !== '--due' || !args[3]) {
+        fail('Tham số hạn không hợp lệ. Dùng: add "<tên việc>" --due YYYY-MM-DD.');
+      }
+      due = args[3];
+      if (!isValidDueDate(due)) {
+        fail('Ngày hạn không hợp lệ (đúng dạng YYYY-MM-DD).');
+      }
     }
     const data = loadData();
     const id = data.nextId;
     data.nextId += 1;
-    data.items.push({ id, title: title.trim(), done: false });
+    const newItem = { id, title: title.trim(), done: false };
+    if (due) {
+      newItem.due = due;
+    }
+    data.items.push(newItem);
     saveData(data);
     console.log(`Đã thêm #${id}: ${title.trim()}`);
     return;
@@ -56,7 +84,8 @@ function main() {
     const sorted = [...data.items].sort((a, b) => a.id - b.id);
     for (const item of sorted) {
       const mark = item.done ? 'x' : ' ';
-      console.log(`#${item.id} [${mark}] ${item.title}`);
+      const duePart = item.due ? ` (hạn ${item.due})` : '';
+      console.log(`#${item.id} [${mark}] ${item.title}${duePart}`);
     }
     return;
   }

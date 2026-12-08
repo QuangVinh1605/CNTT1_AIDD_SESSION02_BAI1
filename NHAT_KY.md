@@ -17,7 +17,7 @@ Cột "Bằng chứng" chép lệnh đã chạy (trong dấu backtick) và kết
 |---|---|---|---|
 | 0 | Không thấy chỗ hỏng | `node ../starter/kiem_thu/chay.js 0`: `# tests 8`, `# pass 8`, `# fail 0`; chạy tay `list`, `add`, `done 2`, `done 9` (exit 1) đúng hợp đồng | Giữ: chạy đủ 3 lệnh `add`, `list`, `done` đúng `HOP_DONG.md` |
 | 1 | Không thấy chỗ hỏng (chỉ sửa đúng phần `rename` và câu hướng dẫn trong `todo.js`, giữ nguyên các lệnh cũ) | `node ../starter/kiem_thu/chay.js 1`: `# tests 12`, `# pass 12`, `# fail 0`; chạy tay `rename 1`, `rename 2`, `list` giữ nguyên `[ ]` và `[x]` | Giữ: lệnh `rename` đúng yêu cầu, không làm hỏng phần lần 0 |
-| 2 | ... | ... | ... |
+| 2 | Chấp nhận ngày không có thật (`2026-02-30`) do dùng `Date.parse(due)` tự động dồn sang tháng 3 | `node todo.js add "In tài liệu" --due 2026-02-30` thoát `0` và in `Đã thêm #3: In tài liệu`; `node ../starter/kiem_thu/chay.js 2`: `# tests 19`, `# pass 18`, `# fail 1` (`not ok 16 - 2.4`) | Sửa: thêm hàm `isValidDueDate` kiểm tra khớp lại năm/tháng/ngày qua `Date.UTC`; chạy lại `node ../starter/kiem_thu/chay.js 2`: `# tests 19`, `# pass 19`, `# fail 0` |
 | 3 | ... | ... | ... |
 
 ## 2. Số liệu từng lần
@@ -28,5 +28,5 @@ Ghi ngay khi agent báo xong, trước khi sửa gì.
 |---|---|---|---|---|---|
 | 0 | 1 (`todo.js`) | 8 / 8 | 8 / 8 | 1 | 0 |
 | 1 | 1 (`todo.js`) | 12 / 12 | 12 / 12 | 1 | 0 |
-| 2 | ... | ... | ... | ... | ... |
+| 2 | 1 (`todo.js`) | 18 / 19 | 19 / 19 | 2 | 0 |
 | 3 | ... | ... | ... | ... | ... |
