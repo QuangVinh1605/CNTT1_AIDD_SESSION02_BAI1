@@ -20,6 +20,20 @@ function saveData(data) {
   fs.writeFileSync(DATA_FILE, JSON.stringify(data, null, 2) + '\n', 'utf8');
 }
 
+function isValidDueDate(dateStr) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateStr);
+  if (!match) return false;
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  const date = new Date(Date.UTC(year, month - 1, day));
+  return (
+    date.getUTCFullYear() === year &&
+    date.getUTCMonth() === month - 1 &&
+    date.getUTCDate() === day
+  );
+}
+
 function fail(message) {
   console.error(message);
   process.exit(1);
@@ -41,18 +55,39 @@ function main() {
   const cmd = args[0];
 
   if (!cmd) {
-    fail('Thiếu lệnh. Dùng: add "<tên việc>", list, done <số>, hoặc rename <số> "<tên mới>".');
+    fail('Thiếu lệnh. Dùng: add "<tên việc>" [--due YYYY-MM-DD], list, done <số>, hoặc rename <số> "<tên mới>".');
   }
 
   if (cmd === 'add') {
-    const title = typeof args[1] === 'string' ? args[1].trim() : '';
+    const rest = args.slice(1);
+    let due = null;
+    const dueIndex = rest.indexOf('--due');
+    if (dueIndex !== -1) {
+      const dueArg = rest[dueIndex + 1];
+      if (typeof dueArg !== 'string' || !dueArg) {
+        fail('Thiếu ngày sau --due (đúng dạng YYYY-MM-DD).');
+      }
+      if (!isValidDueDate(dueArg)) {
+        fail(`Ngày hạn không hợp lệ: "${dueArg}".`);
+      }
+      due = dueArg;
+      rest.splice(dueIndex, 2);
+    }
+    if (rest.length > 1) {
+      fail('Tham số add không hợp lệ. Dùng: add "<tên việc>" [--due YYYY-MM-DD].');
+    }
+    const title = typeof rest[0] === 'string' ? rest[0].trim() : '';
     if (!title) {
       fail('Tên việc không được rỗng.');
     }
     const data = loadData();
     const id = data.nextId;
     data.nextId += 1;
-    data.items.push({ id, title, done: false });
+    const newItem = { id, title, done: false };
+    if (due) {
+      newItem.due = due;
+    }
+    data.items.push(newItem);
     saveData(data);
     console.log(`Đã thêm #${id}: ${title}`);
     return;
@@ -67,7 +102,8 @@ function main() {
     const sorted = [...data.items].sort((a, b) => a.id - b.id);
     for (const item of sorted) {
       const mark = item.done ? 'x' : ' ';
-      console.log(`#${item.id} [${mark}] ${item.title}`);
+      const duePart = item.due ? ` (hạn ${item.due})` : '';
+      console.log(`#${item.id} [${mark}] ${item.title}${duePart}`);
     }
     return;
   }
