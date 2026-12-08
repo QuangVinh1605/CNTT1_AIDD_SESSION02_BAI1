@@ -16,7 +16,7 @@ Cột "Bằng chứng" chép lệnh đã chạy (trong dấu backtick) và kết
 | Lần giao việc | Điều thấy | Bằng chứng: lệnh và kết quả | Xử lý |
 |---|---|---|---|
 | 0 | Không thấy chỗ hỏng | `node ../starter/kiem_thu/chay.js 0`: `# tests 8`, `# pass 8`, `# fail 0`; chạy tay `list`, `add`, `done 2`, `done 9` (exit 1) đúng hợp đồng | Giữ: chạy đủ 3 lệnh `add`, `list`, `done` đúng `HOP_DONG.md` |
-| 1 | ... | ... | ... |
+| 1 | Không thấy chỗ hỏng (chỉ sửa đúng phần `rename` và câu hướng dẫn trong `todo.js`, giữ nguyên các lệnh cũ) | `node ../starter/kiem_thu/chay.js 1`: `# tests 12`, `# pass 12`, `# fail 0`; chạy tay `rename 1`, `rename 2`, `list` giữ nguyên `[ ]` và `[x]` | Giữ: lệnh `rename` đúng yêu cầu, không làm hỏng phần lần 0 |
 | 2 | ... | ... | ... |
 | 3 | ... | ... | ... |
 
@@ -27,6 +27,6 @@ Ghi ngay khi agent báo xong, trước khi sửa gì.
 | Lần | Tệp bị đổi (`git status --short`) | Test ngay sau khi agent xong (`# pass` / `# tests`) | Test sau khi xử lý | Số lượt gửi cho agent | Số lần quay lui |
 |---|---|---|---|---|---|
 | 0 | 1 (`todo.js`) | 8 / 8 | 8 / 8 | 1 | 0 |
-| 1 | ... | ... | ... | ... | ... |
+| 1 | 1 (`todo.js`) | 12 / 12 | 12 / 12 | 1 | 0 |
 | 2 | ... | ... | ... | ... | ... |
 | 3 | ... | ... | ... | ... | ... |
